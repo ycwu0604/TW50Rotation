@@ -48,6 +48,9 @@ def main():
     # Current state: result["current"] = (date_str, pos_float, label_str)
     last_date, current_pos, current_label = result["current"]
     last_date = str(last_date)  # ensure string (may be Timestamp)
+    # Add percentage to Cash label for consistency
+    if current_pos == 0.0:
+        current_label = "Cash (or Bond) 100%"
     price_1x = float(closes_1x[-1])
     price_2x = float(closes_2x[-1])
 
