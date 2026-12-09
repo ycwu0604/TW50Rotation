@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TW50Rotation — Cash (or Bond)</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,'Segoe UI',sans-serif;background:#0f1419;color:#e7e9ea;padding:20px;max-width:900px;margin:0 auto}
+h1{font-size:1.4em;margin-bottom:4px}
+h2{font-size:1.1em;margin:24px 0 8px;color:#71767b}
+.subtitle{color:#71767b;font-size:0.85em;margin-bottom:20px}
+.signal-box{background:#1c2732;border-radius:12px;padding:24px;text-align:center;margin:16px 0}
+.signal-label{font-size:2.2em;font-weight:bold;margin:8px 0}
+.signal-date{color:#71767b;font-size:0.9em}
+.prices{display:flex;gap:16px;justify-content:center;margin-top:12px;font-size:0.9em;color:#a0a8b0}
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:0.9em}
+th{text-align:left;padding:8px 6px;border-bottom:1px solid #2f3941;color:#71767b;font-weight:600}
+td{padding:7px 6px;border-bottom:1px solid #222d34}
+.pos{color:#27ae60}
+.neg{color:#e74c3c}
+.trade-table td:nth-child(5){font-weight:bold}
+footer{margin-top:32px;color:#4a5557;font-size:0.8em;text-align:center}
+.bar-track{position:relative;height:40px;background:#2f3941;border-radius:6px;overflow:hidden;margin:12px 0}
+.bar-fill{position:absolute;top:0;height:100%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8em;color:#fff;white-space:nowrap;overflow:hidden}
+.dist-bar{height:32px;margin:8px 0 4px}
+.dist-legend{font-size:.8em;color:#a0a8b0;margin-top:6px}
+</style>
+</head>
+<body>
+<h1>TW50Rotation</h1>
+<p class="subtitle">0050 / 00631L (2x) / Cash — MA20/100 + Bounce20% + Momentum</p>
+
+<div class="signal-box">
+  <div style="color:#71767b">今日訊號 (2026-12-09)</div>
+  <div class="signal-label" style="color:#7f8c8d">Cash (or Bond)</div>
+  <div class="prices">
+    <span>0050: 90.65</span>
+    <span>00631L: 24.26</span>
+  </div>
+  <div class="bar-track"><div class="bar-fill" style="left:0%;width:100%;background:#546e7a">100% Cash (or Bond)</div></div>
+</div>
+
+<h2>Trade Timeline</h2>
+<table class="trade-table">
+<tr><th>#</th><th>日期</th><th>From</th><th></th><th>To</th></tr>
+<tr>
+            <td>1</td>
+            <td>2026-11-13</td>
+            <td>50% 0050</td>
+            <td>→</td>
+            <td style="color:#7f8c8d;font-weight:bold">Cash (or Bond)</td>
+        </tr>
+<tr>
+            <td>2</td>
+            <td>2026-11-10</td>
+            <td>100% 0050</td>
+            <td>→</td>
+            <td style="color:#f39c12;font-weight:bold">50% 0050</td>
+        </tr>
+<tr>
+            <td>3</td>
+            <td>2026-01-16</td>
+            <td>100% 00631L (2x)</td>
+            <td>→</td>
+            <td style="color:#27ae60;font-weight:bold">100% 0050</td>
+        </tr>
+<tr>
+            <td>4</td>
+            <td>2025-08-11</td>
+            <td>Cash (or Bond)</td>
+            <td>→</td>
+            <td style="color:#e74c3c;font-weight:bold">100% 00631L (2x)</td>
+        </tr>
+<tr>
+            <td>5</td>
+            <td>2025-05-19</td>
+            <td>100% 00631L (2x)</td>
+            <td>→</td>
+            <td style="color:#7f8c8d;font-weight:bold">Cash (or Bond)</td>
+        </tr>
+<tr>
+            <td>6</td>
+            <td>2025-05-12</td>
+            <td>Cash (or Bond)</td>
+            <td>→</td>
+            <td style="color:#e74c3c;font-weight:bold">100% 00631L (2x)</td>
+        </tr>
+<tr>
+            <td>7</td>
+            <td>2025-03-13</td>
+            <td>50% 0050</td>
+            <td>→</td>
+            <td style="color:#7f8c8d;font-weight:bold">Cash (or Bond)</td>
+        </tr>
+<tr>
+            <td>8</td>
+            <td>2025-03-10</td>
+            <td>100% 0050</td>
+            <td>→</td>
+            <td style="color:#f39c12;font-weight:bold">50% 0050</td>
+        </tr>
+<tr>
+            <td>9</td>
+            <td>2024-07-11</td>
+            <td>100% 00631L (2x)</td>
+            <td>→</td>
+            <td style="color:#27ae60;font-weight:bold">100% 0050</td>
+        </tr>
+<tr>
+            <td>10</td>
+            <td>2024-03-04</td>
+            <td>Cash (or Bond)</td>
+            <td>→</td>
+            <td style="color:#e74c3c;font-weight:bold">100% 00631L (2x)</td>
+        </tr>
+<tr>
+            <td>11</td>
+            <td>2023-09-13</td>
+            <td>100% 00631L (2x)</td>
+            <td>→</td>
+            <td style="color:#7f8c8d;font-weight:bold">Cash (or Bond)</td>
+        </tr>
+<tr>
+            <td>12</td>
+            <td>2022-11-24</td>
+            <td>Cash (or Bond)</td>
+            <td>→</td>
+            <td style="color:#e74c3c;font-weight:bold">100% 00631L (2x)</td>
+        </tr>
+<tr>
+            <td>13</td>
+            <td>2021-06-03</td>
+            <td>50% 0050</td>
+            <td>→</td>
+            <td style="color:#7f8c8d;font-weight:bold">Cash (or Bond)</td>
+        </tr>
+<tr>
+            <td>14</td>
+            <td>2021-05-31</td>
+            <td>100% 0050</td>
+            <td>→</td>
+            <td style="color:#f39c12;font-weight:bold">50% 0050</td>
+        </tr>
+<tr>
+            <td>15</td>
+            <td>2020-06-11</td>
+            <td>50% 0050</td>
+            <td>→</td>
+            <td style="color:#27ae60;font-weight:bold">100% 0050</td>
+        </tr>
+<tr>
+            <td>16</td>
+            <td>2020-06-08</td>
+            <td>100% 0050</td>
+            <td>→</td>
+            <td style="color:#f39c12;font-weight:bold">50% 0050</td>
+        </tr>
+
+</table>
+
+<h2>Position Distribution (Full)</h2>
+<div class="bar-track dist-bar"><div class="bar-fill" style="left:0.0%;width:24.8%;background:#e74c3c">25%</div><div class="bar-fill" style="left:24.8%;width:37.0%;background:#27ae60">37%</div><div class="bar-fill" style="left:61.8%;width:0.8%;background:#f39c12">1%</div><div class="bar-fill" style="left:62.6%;width:37.4%;background:#546e7a">37%</div></div>
+<div class="dist-legend"><span style="display:inline-flex;align-items:center;gap:4px;margin-right:16px"><span style="width:12px;height:12px;background:#e74c3c;border-radius:2px;display:inline-block"></span>100% 00631L (2x) 393d</span><span style="display:inline-flex;align-items:center;gap:4px;margin-right:16px"><span style="width:12px;height:12px;background:#27ae60;border-radius:2px;display:inline-block"></span>100% 0050 586d</span><span style="display:inline-flex;align-items:center;gap:4px;margin-right:16px"><span style="width:12px;height:12px;background:#f39c12;border-radius:2px;display:inline-block"></span>50% 0050 12d</span><span style="display:inline-flex;align-items:center;gap:4px;margin-right:16px"><span style="width:12px;height:12px;background:#546e7a;border-radius:2px;display:inline-block"></span>Cash (or Bond) 593d</span></div>
+
+<footer>Generated 2026-12-09 04:28 TST · Data to 2026-12-09 · TW50Rotation v1.0</footer>
+</body>
+</html>
