@@ -3,8 +3,9 @@
 # Instruments
 TICKER_1X = "0050.TW"      # 元大0050 (1x)
 TICKER_2X = "00631L.TW"    # 元大每日臺50正2倍 (2x)
+TICKER_MACD = "00981A.TW"  # 元大00981A (MACD slope strategy)
 
-# Strategy parameters
+# Strategy 1: MA20/100 + Bounce + 2x rotation
 MA_SHORT = 20              # Fast MA
 MA_EXIT = 100              # Slow MA (regime filter)
 EXIT_DAYS = 5              # MA20 < MA100 for N days → CASH
@@ -15,3 +16,14 @@ SWITCH_GAIN_PCT = 35       # 2x→1x: 0050 gain >= 35% from entry
 
 # Backtest start (need >= MA_EXIT bars warmup before this)
 BT_START = "2020-06-01"    # First valid day after MA100 warmup
+
+# Strategy 2: MACD slope (00981A)
+MACD_FAST = 12
+MACD_SLOW = 26
+MACD_SIGNAL = 9
+MACD_SLOPE_DAYS = 3        # Exit: slope < 0 for N consecutive days
+MACD_RSI_PERIOD = 14
+MACD_RSI_ENTRY = 45        # Entry filter: RSI >= 45
+MACD_RSI_EXIT = 40         # Exit: RSI < 40
+MACD_TIME_STOP = 10        # Exit: held >= 10 days
+MACD_START = "2025-01-01"  # Data start for 00981A (enough for warmup)
