@@ -1,4 +1,4 @@
-"""Fetch daily close data from Yahoo Finance for 0050.TW and 00631L.TW."""
+"""Fetch daily close data from Yahoo Finance for 0050.TW, 00631L.TW, and 00981A.TW."""
 from __future__ import annotations
 import json
 import subprocess
@@ -9,8 +9,11 @@ from pathlib import Path
 import requests
 import pandas as pd
 
+from config import MACD_START
+
 TICKERS = ["0050.TW", "00631L.TW"]
 START_DATE = "2020-01-01"
+TICKER_MACD = "00981A.TW"
 OUT_DIR = Path(__file__).parent / "data"
 
 
@@ -80,6 +83,22 @@ def main():
     with open(out_file, "w") as f:
         json.dump(out, f)
     print(f"Saved -> {out_file}")
+
+    # Fetch 00981A separately (different start date, used by MACD slope strategy)
+    print(f"\nFetching {TICKER_MACD} (from {MACD_START})...")
+    try:
+        df_macd = fetch_yahoo(TICKER_MACD, MACD_START)
+        print(f"  {len(df_macd)} bars: {df_macd.index[0].date()} -> {df_macd.index[-1].date()}")
+        macd_out = {
+            "dates": [d.strftime("%Y-%m-%d") for d in df_macd.index],
+            "closes": [float(x) for x in df_macd["close"].values],
+        }
+        macd_file = OUT_DIR / "00981A.json"
+        with open(macd_file, "w") as f:
+            json.dump(macd_out, f)
+        print(f"Saved -> {macd_file}")
+    except Exception as e:
+        print(f"  ERROR: {e}")
 
 
 if __name__ == "__main__":
