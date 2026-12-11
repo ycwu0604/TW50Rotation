@@ -1,7 +1,7 @@
 """
-LINE Notification for TW50Rotation
-===================================
-Sends position-change alerts and daily summaries via LINE Messaging API.
+LINE Notification for TW50Rotation (0050 rotation + 00981A MACD slope)
+=======================================================================
+Sends combined alerts and daily summaries via LINE Messaging API.
 
 Environment variables:
     LINE_CHANNEL_ACCESS_TOKEN : Long-lived channel access token
@@ -9,9 +9,7 @@ Environment variables:
                                 (optional: LINE_USER_ID_2 for a second recipient)
 
 Usage:
-    from notify_line import send_position_alert, send_daily_summary
-    send_position_alert(prev_label, new_label, price_1x, price_2x, date_str, reason)
-    send_daily_summary(position_label, price_1x, price_2x, date_str)
+    from notify_line import send_combined_alert, send_combined_summary
 """
 
 import html
@@ -27,10 +25,11 @@ TEXT_LIMIT = 5000
 ALERT_TEMPLATE = """\
 🚨 TW50Rotation 倉位變更
 ──────────
-{prev_label} → {new_label}
+[0050] {prev_0050} → {new_0050}
+[00981A] {prev_macd} → {new_macd}
 ──────────
-0050: ${p1x}
-00631L: ${p2x}
+0050: ${p1x} | 00631L: ${p2x}
+00981A: ${p981a}
 📅 {date}
 {reason}
 ──────────"""
@@ -38,9 +37,11 @@ ALERT_TEMPLATE = """\
 SUMMARY_TEMPLATE = """\
 📊 TW50Rotation {date}
 ──────────
-倉位: {label}
-0050: ${p1x}
-00631L: ${p2x}
+[0050] {label_0050}
+[00981A] {label_macd}
+──────────
+0050: ${p1x} | 00631L: ${p2x}
+00981A: ${p981a}
 ──────────"""
 
 # ── Core Send ──────────────────────────────────────────────────────────
@@ -88,31 +89,41 @@ def _send_line(text: str) -> bool:
 
 # ── Public API ─────────────────────────────────────────────────────────
 
-def send_position_alert(prev_label: str, new_label: str,
-                        price_1x: float, price_2x: float,
-                        date_str: str, reason: str = "") -> bool:
-    """Send a position-change alert with special rendering."""
+def send_combined_alert(
+    prev_0050: str, new_0050: str,
+    prev_macd: str, new_macd: str,
+    price_1x: float, price_2x: float, price_981a: float,
+    date_str: str, reason: str = ""
+) -> bool:
+    """Send a position-change alert for both strategies."""
     msg = ALERT_TEMPLATE.format(
-        prev_label=prev_label,
-        new_label=new_label,
+        prev_0050=prev_0050,
+        new_0050=new_0050,
+        prev_macd=prev_macd,
+        new_macd=new_macd,
         p1x=f"{price_1x:.2f}",
         p2x=f"{price_2x:.2f}",
+        p981a=f"{price_981a:.2f}",
         date=date_str,
         reason=reason,
     )
-    print(f"[LINE] Position alert: {prev_label} → {new_label}")
+    print(f"[LINE] Alert: 0050 {prev_0050}→{new_0050} | 00981A {prev_macd}→{new_macd}")
     return _send_line(msg)
 
 
-def send_daily_summary(position_label: str,
-                       price_1x: float, price_2x: float,
-                       date_str: str) -> bool:
-    """Send a daily status summary (no position change)."""
+def send_combined_summary(
+    label_0050: str, label_macd: str,
+    price_1x: float, price_2x: float, price_981a: float,
+    date_str: str
+) -> bool:
+    """Send a daily status summary for both strategies (no position change)."""
     msg = SUMMARY_TEMPLATE.format(
-        label=position_label,
+        label_0050=label_0050,
+        label_macd=label_macd,
         p1x=f"{price_1x:.2f}",
         p2x=f"{price_2x:.2f}",
+        p981a=f"{price_981a:.2f}",
         date=date_str,
     )
-    print(f"[LINE] Daily summary: {position_label}")
+    print(f"[LINE] Summary: 0050 {label_0050} | 00981A {label_macd}")
     return _send_line(msg)
