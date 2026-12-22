@@ -27,6 +27,7 @@ ALERT_TEMPLATE = """\
 ──────────
 [0050] {prev_0050} → {new_0050}
 [00981A] {prev_macd} → {new_macd}
+[Short] {prev_short} → {new_short}
 ──────────
 0050: ${p1x} | 00631L: ${p2x}
 00981A: ${p981a}
@@ -39,6 +40,7 @@ SUMMARY_TEMPLATE = """\
 ──────────
 [0050] {label_0050}
 [00981A] {label_macd}
+[Short] {label_short}
 ──────────
 0050: ${p1x} | 00631L: ${p2x}
 00981A: ${p981a}
@@ -92,38 +94,42 @@ def _send_line(text: str) -> bool:
 def send_combined_alert(
     prev_0050: str, new_0050: str,
     prev_macd: str, new_macd: str,
+    prev_short: str, new_short: str,
     price_1x: float, price_2x: float, price_981a: float,
     date_str: str, reason: str = ""
 ) -> bool:
-    """Send a position-change alert for both strategies."""
+    """Send a position-change alert for all strategies."""
     msg = ALERT_TEMPLATE.format(
         prev_0050=prev_0050,
         new_0050=new_0050,
         prev_macd=prev_macd,
         new_macd=new_macd,
+        prev_short=prev_short,
+        new_short=new_short,
         p1x=f"{price_1x:.2f}",
         p2x=f"{price_2x:.2f}",
         p981a=f"{price_981a:.2f}",
         date=date_str,
         reason=reason,
     )
-    print(f"[LINE] Alert: 0050 {prev_0050}→{new_0050} | 00981A {prev_macd}→{new_macd}")
+    print(f"[LINE] Alert: 0050 {prev_0050}→{new_0050} | 00981A {prev_macd}→{new_macd} | Short {prev_short}→{new_short}")
     return _send_line(msg)
 
 
 def send_combined_summary(
-    label_0050: str, label_macd: str,
+    label_0050: str, label_macd: str, label_short: str,
     price_1x: float, price_2x: float, price_981a: float,
     date_str: str
 ) -> bool:
-    """Send a daily status summary for both strategies (no position change)."""
+    """Send a daily status summary for all strategies (no position change)."""
     msg = SUMMARY_TEMPLATE.format(
         label_0050=label_0050,
         label_macd=label_macd,
+        label_short=label_short,
         p1x=f"{price_1x:.2f}",
         p2x=f"{price_2x:.2f}",
         p981a=f"{price_981a:.2f}",
         date=date_str,
     )
-    print(f"[LINE] Summary: 0050 {label_0050} | 00981A {label_macd}")
+    print(f"[LINE] Summary: 0050 {label_0050} | 00981A {label_macd} | Short {label_short}")
     return _send_line(msg)
