@@ -193,12 +193,12 @@ def main():
             if short_open:
                 short_pnl = short_open["ret_pct"]
                 short_days = short_open["days"]
-                short_row = (f'<div class="short-row" style="color:#ff8c00">'
+                short_row = (f'<div class="short-row" style="color:#ff8c00;font-weight:600">'
                              f'&#9660; Short: {short_days}d, {pct(short_pnl)}</div>')
             else:
-                short_row = '<div class="short-row" style="color:#ff8c00">&#9660; Short: ACTIVE</div>'
+                short_row = '<div class="short-row" style="color:#ff8c00;font-weight:600">&#9660; Short: ACTIVE</div>'
         else:
-            short_row = '<div class="short-row" style="color:#666">&#9660; Short: FLAT</div>'
+            short_row = '<div class="short-row" style="color:#666;font-weight:600">&#9660; Short: FLAT</div>'
 
         macd_card = f'''<div class="card macd-card">
   <div class="card-header"><span class="dot" style="background:#00b0ff"></span> 00981A &middot; MACD Slope</div>
@@ -222,7 +222,7 @@ def main():
             rc = "#ff3d3d" if t["ret_pct"] >= 0 else "#00c853"
             prefix = "&#9660; " if t["side"] == "S" else ""
             bg = ' style="background:rgba(255,140,0,0.08)"' if t["side"] == "S" else ""
-            macd_rows += (f'<tr{bg}><td>{prefix}{t["entry_date"]}</td><td>{t["exit_date"]}</td>'
+            macd_rows += (f'<tr{bg}><td>{prefix}{t["entry_date"].date()}</td><td>{t["exit_date"].date()}</td>'
                           f'<td style="color:{rc};font-weight:600">{pct(t["ret_pct"])}</td>'
                           f'<td>{t["days"]}d</td><td>{t["reason"]}</td></tr>')
         total_count = len(all_trades)
