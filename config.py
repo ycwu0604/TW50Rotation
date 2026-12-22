@@ -27,3 +27,10 @@ MACD_RSI_ENTRY = 45        # Entry filter: RSI >= 45
 MACD_RSI_EXIT = 40         # Exit: RSI < 40
 MACD_TIME_STOP = 10        # Exit: held >= 10 days
 MACD_START = "2025-01-01"  # Data start for 00981A (enough for warmup)
+
+# Strategy 3: MACD slope SHORT (00981A accent/complement)
+SHORT_OSC_MIN = 0.15       # Entry: OSC (histogram) >= 0.15
+SHORT_RSI_MIN = 45         # Entry: RSI >= 45
+SHORT_RSI_MAX = 75         # Entry: RSI <= 75
+SHORT_RSI_EXIT = 80        # Exit: RSI > 80
+SHORT_COOLDOWN = 3         # Cooldown days after exit before re-entry
