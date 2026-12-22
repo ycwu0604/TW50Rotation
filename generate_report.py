@@ -13,7 +13,7 @@ import pandas as pd
 import numpy as np
 
 from rotation3 import run_strategy, compute_returns, compute_metrics
-from macd_slope import run_macd_slope
+from macd_slope import run_macd_slope, run_macd_short
 from config import BT_START, MA_EXIT
 
 OUT_DIR = Path(__file__).parent / "docs"
@@ -143,12 +143,23 @@ def main():
             if last_t["reason"] == "OPEN":
                 open_trade = last_t
 
+        # Run short strategy
+        macd_short_result = run_macd_short(macd_closes, macd_dates)
+        macd_short_current = macd_short_result["current"]  # (Timestamp, pos_float, label)
+        macd_short_trades = macd_short_result["trades"]
+        short_in_pos = macd_short_current[1] == -1.0
+        short_label = macd_short_current[2]
+
         has_macd = True
         print(f"00981A data: {len(macd_dates)} bars, {macd_dates[0]} ~ {macd_dates[-1]}")
     except Exception as e:
         has_macd = False
         print(f"00981A data unavailable: {e}", file=sys.stderr)
         macd_result = None
+        macd_short_result = None
+        macd_short_trades = []
+        short_in_pos = False
+        short_label = "FLAT"
         price_981a = 0
 
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
@@ -172,25 +183,53 @@ def main():
         color_981a = pos_color(label_981a)
         bar_981a = macd_bar_html(in_pos)
 
+        # Short status line
+        if short_in_pos:
+            # Find open trade for entry info
+            short_open = None
+            for t in macd_short_trades:
+                if t["reason"] == "OPEN":
+                    short_open = t
+            if short_open:
+                short_pnl = short_open["ret_pct"]
+                short_days = short_open["days"]
+                short_row = (f'<div class="short-row" style="color:#ff8c00">'
+                             f'&#9660; Short: {short_days}d, {pct(short_pnl)}</div>')
+            else:
+                short_row = '<div class="short-row" style="color:#ff8c00">&#9660; Short: ACTIVE</div>'
+        else:
+            short_row = '<div class="short-row" style="color:#666">&#9660; Short: FLAT</div>'
+
         macd_card = f'''<div class="card macd-card">
   <div class="card-header"><span class="dot" style="background:#00b0ff"></span> 00981A &middot; MACD Slope</div>
   <div class="signal" style="color:{color_981a}">{label_981a}</div>
   <div class="signal-meta">{price_981a:.2f} | {sig_detail}</div>
   <div style="margin-top:12px">{bar_981a}</div>
+  {short_row}
 </div>'''
 
-        # 00981A recent trades table (newest first, last 10)
-        display_trades = macd_trades[-10:]
+        # 00981A recent trades table — merged long + short, newest first, last 12
+        all_trades = []
+        for t in macd_trades:
+            all_trades.append({**t, "side": "L"})
+        for t in macd_short_trades:
+            all_trades.append({**t, "side": "S"})
+        all_trades.sort(key=lambda t: t["exit_date"])
+        display_trades = all_trades[-12:]
+
         macd_rows = ""
         for t in reversed(display_trades):
             rc = "#ff3d3d" if t["ret_pct"] >= 0 else "#00c853"
-            macd_rows += (f'<tr><td>{t["entry_date"]}</td><td>{t["exit_date"]}</td>'
+            prefix = "&#9660; " if t["side"] == "S" else ""
+            bg = ' style="background:rgba(255,140,0,0.08)"' if t["side"] == "S" else ""
+            macd_rows += (f'<tr{bg}><td>{prefix}{t["entry_date"]}</td><td>{t["exit_date"]}</td>'
                           f'<td style="color:{rc};font-weight:600">{pct(t["ret_pct"])}</td>'
                           f'<td>{t["days"]}d</td><td>{t["reason"]}</td></tr>')
+        total_count = len(all_trades)
         macd_trades_html = f'''<div class="section macd-section">
-  <div class="section-title">00981A &middot; Recent Trades ({len(macd_trades)} total)</div>
+  <div class="section-title">00981A &middot; Trades ({total_count} total, &#9660;=short)</div>
   <table><tr><th>Entry</th><th>Exit</th><th>Ret%</th><th>Days</th><th>Exit</th></tr>{macd_rows}</table>
-</div>''' if macd_trades else ''
+</div>''' if all_trades else ''
     else:
         macd_card = '<div class="card macd-card"><div class="card-header"><span class="dot" style="background:#00b0ff"></span> 00981A &middot; MACD Slope</div><div class="signal" style="color:#808098">Data unavailable</div></div>'
         macd_trades_html = ""
