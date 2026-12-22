@@ -14,6 +14,8 @@ from config import (
     MACD_FAST, MACD_SLOW, MACD_SIGNAL,
     MACD_SLOPE_DAYS, MACD_RSI_PERIOD,
     MACD_RSI_ENTRY, MACD_RSI_EXIT, MACD_TIME_STOP,
+    SHORT_OSC_MIN, SHORT_RSI_MIN, SHORT_RSI_MAX,
+    SHORT_RSI_EXIT, SHORT_COOLDOWN,
 )
 
 
@@ -146,6 +148,112 @@ def run_macd_slope(closes: np.ndarray, dates: pd.DatetimeIndex) -> dict:
         })
 
     current = positions[-1] if positions else (dates[0], 0.0, "Cash")
+
+    return {
+        "positions": positions,
+        "trades": trades,
+        "current": current,
+        "indicators": {
+            "rsi": rsi_arr,
+            "hist": hist_arr,
+            "slope": slope_arr,
+        },
+    }
+
+
+def run_macd_short(closes: np.ndarray, dates: pd.DatetimeIndex) -> dict:
+    """Run the MACD slope SHORT strategy on 00981A.
+
+    Entry:  slope crosses +→- AND OSC >= SHORT_OSC_MIN AND RSI in [SHORT_RSI_MIN, SHORT_RSI_MAX]
+    Exit:   slope >= 0 OR RSI > SHORT_RSI_EXIT
+    Cooldown: SHORT_COOLDOWN days after exit.
+
+    Returns:
+        dict with keys:
+          - positions: list of (date, pos_float, label) — pos: -1.0 short, 0.0 flat
+          - trades: list of dicts (same format as long, with side="short")
+          - current: (date, pos_float, label)
+          - indicators: dict with rsi, hist, slope arrays
+    """
+    n = len(closes)
+    WARMUP = 40
+
+    rsi_arr = compute_rsi(closes, MACD_RSI_PERIOD)
+    hist_arr = compute_macd_hist(closes)
+    slope_arr = np.diff(hist_arr, prepend=hist_arr[0])
+
+    positions = []
+    trades = []
+    in_short = False
+    entry_i = 0
+    entry_price = 0.0
+    cooldown_until = -1  # index until which re-entry is blocked
+
+    for i in range(WARMUP, n):
+        if not in_short:
+            if i <= cooldown_until:
+                label = "FLAT"
+            else:
+                # Entry: slope crosses +→- AND OSC >= min AND RSI in range
+                if (i > 0 and slope_arr[i - 1] >= 0 and slope_arr[i] < 0
+                        and hist_arr[i] >= SHORT_OSC_MIN
+                        and SHORT_RSI_MIN <= rsi_arr[i] <= SHORT_RSI_MAX):
+                    in_short = True
+                    entry_i = i
+                    entry_price = closes[i]
+                    label = "SHORT"
+                else:
+                    label = "FLAT"
+        else:
+            # Exit checks
+            do_exit = False
+            exit_reason = None
+
+            if slope_arr[i] >= 0:
+                do_exit = True
+                exit_reason = "slope"
+            elif rsi_arr[i] > SHORT_RSI_EXIT:
+                do_exit = True
+                exit_reason = "RSI"
+
+            if do_exit:
+                # Short P&L: profit when price drops
+                ret_pct = (entry_price / closes[i] - 1) * 100
+                trades.append({
+                    "entry_date": dates[entry_i],
+                    "exit_date": dates[i],
+                    "from_label": "SHORT",
+                    "to_label": "FLAT",
+                    "ret_pct": ret_pct,
+                    "reason": exit_reason,
+                    "days": i - entry_i,
+                    "rsi_entry": rsi_arr[entry_i],
+                    "hist_entry": hist_arr[entry_i],
+                })
+                in_short = False
+                cooldown_until = i + SHORT_COOLDOWN
+                label = "FLAT"
+            else:
+                label = "SHORT"
+
+        positions.append((dates[i], -1.0 if label == "SHORT" else 0.0, label))
+
+    # Open short at end
+    if in_short:
+        ret_pct = (entry_price / closes[-1] - 1) * 100
+        trades.append({
+            "entry_date": dates[entry_i],
+            "exit_date": dates[-1],
+            "from_label": "SHORT",
+            "to_label": "FLAT (pending)",
+            "ret_pct": ret_pct,
+            "reason": "OPEN",
+            "days": n - 1 - entry_i,
+            "rsi_entry": rsi_arr[entry_i],
+            "hist_entry": hist_arr[entry_i],
+        })
+
+    current = positions[-1] if positions else (dates[0], 0.0, "FLAT")
 
     return {
         "positions": positions,
