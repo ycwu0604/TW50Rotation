@@ -1,12 +1,12 @@
 {
-  "date": "2026-12-23 00:00:00",
+  "date": "2026-12-24 00:00:00",
   "pos": 0.0,
   "label": "Cash (or Bond) 100%",
-  "price_1x": 87.05000305175781,
-  "price_2x": 22.299999237060547,
+  "price_1x": 89.25,
+  "price_2x": 23.459999084472656,
   "macd_pos": 0.0,
   "macd_label": "Cash (or Bond) 100%",
   "short_pos": 0.0,
   "short_label": "FLAT",
-  "price_981a": 18.649999618530273
+  "price_981a": 19.5
 }
